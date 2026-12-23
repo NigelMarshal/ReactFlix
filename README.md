@@ -16,21 +16,21 @@ A modern React-based movie discovery application that allows users to search for
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 19, Vite
+- **Frontend**: React 19, Vite 8
 - **Styling**: Tailwind CSS 4
 - **State Management**: React Hooks (useState, useEffect)
 - **API Integration**: The Movie Database (TMDB) API
-- **Backend**: Appwrite (for search analytics and trending data)
+- **Backend**: Appwrite, web SDK 30 (for search analytics and trending data)
 - **Utilities**: react-use (for debounced search)
-- **Linting**: ESLint
+- **Linting**: ESLint 10
 
 ## 📋 Prerequisites
 
 Before running this project, make sure you have:
 
-- Node.js (version 16 or higher)
+- Node.js (20.19 or higher in version 20, 22.13 or higher in version 22, or version 24 and up)
 - npm or yarn
-- A TMDB API key
+- A TMDB API Read Access Token
 - An Appwrite account and project setup
 
 ## 🚀 Getting Started
@@ -53,7 +53,7 @@ npm install
 Create a `.env` file in the root directory and add the following environment variables:
 
 ```env
-VITE_TMDB_API_KEY=your_tmdb_api_key_here
+VITE_TMDB_API_KEY=your_tmdb_api_read_access_token
 VITE_APPWRITE_PROJECT_ID=your_appwrite_project_id
 VITE_APPWRITE_DATABASE_ID=your_appwrite_database_id
 VITE_APPWRITE_COLLECTION_ID=your_appwrite_collection_id
@@ -65,14 +65,16 @@ VITE_APPWRITE_COLLECTION_ID=your_appwrite_collection_id
 2. Create an account and log in
 3. Go to Settings → API
 4. Request an API key (choose "Developer" option)
-5. Copy your API key
+5. Copy the "API Read Access Token", not the shorter "API Key": the app sends it as a Bearer token
 
 #### Setting up Appwrite:
 
 1. Create an account at [Appwrite Cloud](https://cloud.appwrite.io/)
 2. Create a new project
 3. Create a database and collection for storing search analytics
-4. Copy your project ID, database ID and collection ID
+4. Give the collection these attributes: `searchTerm` (string), `count` (integer), `movie_id` (integer) and `poster_url` (string)
+5. Give the role "Any" the create, read and update permissions on the collection: the app has no sign-in
+6. Copy your project ID, database ID and collection ID
 
 ### 4. Run the development server
 
