@@ -19,7 +19,7 @@ const App = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [trendingMovies, setTrendingMovies] = useState([]);
 
@@ -31,7 +31,7 @@ const App = () => {
     [searchTerm]
   );
 
-  const fetchMovies = async (query = "") => {
+  const fetchMovies = async (query, signal) => {
     setLoading(true);
     setErrorMessage("");
     try {
@@ -39,14 +39,14 @@ const App = () => {
         ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
         : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
 
-      const response = await fetch(endpoint, API_OPTIONS);
+      const response = await fetch(endpoint, { ...API_OPTIONS, signal });
 
       if (!response.ok) {
-        setErrorMessage("Failed to fetch movies. Please try again later.");
-        return;
+        throw new Error(`TMDB answered with status ${response.status}`);
       }
 
       const data = await response.json();
+      if (signal.aborted) return;
 
       if (data.Response === "False") {
         setErrorMessage(
@@ -62,9 +62,11 @@ const App = () => {
         await updateSearchCount(query, data.results[0]);
       }
     } catch (error) {
+      if (signal.aborted) return;
       console.error("Error fetching movies:", error);
+      setErrorMessage("Failed to fetch movies. Please try again later.");
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   };
 
@@ -78,7 +80,10 @@ const App = () => {
   };
 
   useEffect(() => {
-    fetchMovies(debouncedSearchTerm);
+    // A newer search cancels this one, so a late answer cannot replace it.
+    const controller = new AbortController();
+    fetchMovies(debouncedSearchTerm, controller.signal);
+    return () => controller.abort();
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
@@ -112,9 +117,17 @@ const App = () => {
         <section className="all-movies">
           <h2>All Movies</h2>
           {loading ? (
-            <p className="text-white">Loading...</p>
+            <p role="status" className="text-white">
+              Loading...
+            </p>
           ) : errorMessage ? (
-            <p className="text-red-500">{errorMessage}</p>
+            <p role="alert" className="text-red-500">
+              {errorMessage}
+            </p>
+          ) : movies.length === 0 ? (
+            <p role="status" className="text-white">
+              No movies found.
+            </p>
           ) : (
             <ul>
               {movies.map((movie) => (
