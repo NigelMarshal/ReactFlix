@@ -146,6 +146,15 @@ const App = () => {
             </ul>
           )}
         </section>
+        <footer>
+          <a href="https://www.themoviedb.org/">
+            <img src="/tmdb.svg" alt="The Movie Database (TMDB)" />
+          </a>
+          <p>
+            This application uses TMDB and the TMDB APIs but is not endorsed,
+            certified, or otherwise approved by TMDB.
+          </p>
+        </footer>
       </div>
     </main>
   );

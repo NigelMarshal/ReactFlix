@@ -46,6 +46,14 @@
   header img {
     @apply w-full max-w-lg h-auto object-contain mx-auto drop-shadow-md;
   }
+
+  footer {
+    @apply mt-20 flex flex-col items-center gap-3 text-center text-sm text-gray-100;
+  }
+
+  footer img {
+    @apply w-32 h-auto;
+  }
 }
 
 @layer components {

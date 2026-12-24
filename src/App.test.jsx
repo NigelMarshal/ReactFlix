@@ -154,3 +154,10 @@ test("names the search field and the trending posters", async () => {
     "/no-movie.png"
   );
 });
+
+test("shows the notice TMDB asks for", () => {
+  render(<App />);
+  expect(screen.getByRole("contentinfo").textContent).toMatch(
+    /uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB/
+  );
+});
