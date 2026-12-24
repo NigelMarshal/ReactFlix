@@ -1,18 +1,18 @@
 # ReactFlix 🎬
 
-A modern React-based movie discovery application that allows users to search for movies, view trending content and explore detailed movie information using The Movie Database (TMDB) API.
+A modern React-based movie discovery application that allows users to search for movies, see which films others searched for and read the rating, language and year of each film, using The Movie Database (TMDB) API.
 
 ![ReactFlix](https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNjhiNzJyanhtdW9qejZuOW04dG5janYydXBod3QwdmF4N3B2YmltayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/oe1kFNiUhLcSA/giphy.gif)
 
 ## ✨ Features
 
 - **Movie Search**: Real-time search functionality with debounced input for optimal performance
-- **Trending Movies**: Displays the most searched movies based on user interactions
+- **Trending Movies**: Displays the first film of the most used searches
 - **Movie Details**: Shows movie ratings, release year, language and poster images
 - **Responsive Design**: Modern UI built with Tailwind CSS
 - **Search Analytics**: Tracks search terms and popular movies using Appwrite backend
-- **Error Handling**: Graceful error handling with user-friendly messages
-- **Loading States**: Smooth loading indicators for better user experience
+- **Error Handling**: A message when TMDB cannot be reached or a search has no hits
+- **Loading States**: A "Loading..." text while films are fetched
 
 ## 🛠️ Tech Stack
 
@@ -23,6 +23,7 @@ A modern React-based movie discovery application that allows users to search for
 - **Backend**: Appwrite, web SDK 30 (for search analytics and trending data)
 - **Utilities**: react-use (for debounced search)
 - **Linting**: ESLint 10
+- **Tests**: Vitest 5 with Testing Library
 
 ## 📋 Prerequisites
 
@@ -89,23 +90,24 @@ The application will be available at `http://localhost:5173`
 ```
 ReactFlix/
 ├── public/
-│   ├── hero-bg.png
+│   ├── favicon.svg
+│   ├── hero-bg.webp
 │   ├── hero.png
-│   ├── logo.png
 │   ├── no-movie.png
 │   ├── search.svg
-│   └── star.svg
+│   ├── star.svg
+│   └── tmdb.svg
 ├── src/
 │   ├── components/
 │   │   ├── MovieCard.jsx    # Individual movie display component
 │   │   └── Search.jsx       # Search input component
-│   ├── assets/
-│   │   └── react.svg
 │   ├── App.jsx              # Main application component
-│   ├── App.css              # Application styles
+│   ├── App.test.jsx         # Tests of the page
 │   ├── appwrite.js          # Appwrite configuration and functions
+│   ├── appwrite.test.js     # Tests of the Appwrite calls
 │   ├── index.css            # Global styles
 │   └── main.jsx             # Application entry point
+├── .env.example
 ├── eslint.config.js
 ├── index.html
 ├── package.json
@@ -152,6 +154,7 @@ Contains functions for:
 - `npm run build` - Build the project for production
 - `npm run preview` - Preview the production build
 - `npm run lint` - Run ESLint for code linting
+- `npm test` - Run the tests (needs Node.js 22.12 or higher)
 
 ## 🌟 Features in Detail
 
@@ -163,9 +166,9 @@ Contains functions for:
 
 ### Trending Section
 
-- Displays top 5 most searched movies
-- Based on user search patterns
-- Updates dynamically based on search activity
+- Displays the 5 most used search texts, each with its first film
+- A search counts when the visitor stays on its result for 2 seconds
+- Read once, when the page opens: reload to see new counts
 
 ### Movie Display
 
