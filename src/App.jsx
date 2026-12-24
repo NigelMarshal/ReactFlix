@@ -51,14 +51,6 @@ const App = () => {
       const data = await response.json();
       if (signal.aborted) return;
 
-      if (data.Response === "False") {
-        setErrorMessage(
-          data.Error || "An error occurred while fetching movies."
-        );
-        setMovies([]);
-        return;
-      }
-
       const results = data.results || [];
       setMovies(results);
       if (query && results.length > 0) {
