@@ -111,3 +111,31 @@ test("says so when a search has no hits", async () => {
   await wait(5000);
   expect(updateSearchCount).not.toHaveBeenCalled();
 });
+
+test("counts only the search the visitor stays on", async () => {
+  for (const text of ["bat", "batm", "batman"]) {
+    searches[text] = async () => answer([film(text.length, text)]);
+  }
+  render(<App />);
+  for (const text of ["bat", "batm", "batman"]) {
+    type(text);
+    await wait(1000);
+  }
+  expect(updateSearchCount).not.toHaveBeenCalled();
+
+  await wait(5000);
+  expect(updateSearchCount.mock.calls).toEqual([
+    ["batman", expect.objectContaining({ title: "batman" })],
+  ]);
+});
+
+test("shows the films while Appwrite has not answered", async () => {
+  updateSearchCount.mockReturnValue(new Promise(() => {}));
+  searches.dune = async () => answer([film(2, "Dune")]);
+  render(<App />);
+  type("dune");
+  await wait(300);
+  await wait(5000);
+  expect(updateSearchCount).toHaveBeenCalledOnce();
+  expect(films()).toEqual(["Dune"]);
+});

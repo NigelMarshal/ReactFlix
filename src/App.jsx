@@ -7,6 +7,9 @@ import { getTrendingMovies, updateSearchCount } from "./appwrite";
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
+// How long a visitor stays on the result of a search before it counts for "Trending"
+const COUNT_AFTER_MS = 2000;
+
 const API_OPTIONS = {
   method: "GET",
   headers: {
@@ -56,10 +59,14 @@ const App = () => {
         return;
       }
 
-      setMovies(data.results || []);
-      if (query && data.results.length > 0) {
-        // Update search count in Appwrite
-        await updateSearchCount(query, data.results[0]);
+      const results = data.results || [];
+      setMovies(results);
+      if (query && results.length > 0) {
+        const timer = setTimeout(
+          () => updateSearchCount(query, results[0]),
+          COUNT_AFTER_MS
+        );
+        signal.addEventListener("abort", () => clearTimeout(timer));
       }
     } catch (error) {
       if (signal.aborted) return;
@@ -80,7 +87,7 @@ const App = () => {
   };
 
   useEffect(() => {
-    // A newer search cancels this one, so a late answer cannot replace it.
+    // A newer search cancels this one: its late answer is dropped, its count too.
     const controller = new AbortController();
     fetchMovies(debouncedSearchTerm, controller.signal);
     return () => controller.abort();
