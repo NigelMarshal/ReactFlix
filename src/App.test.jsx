@@ -139,3 +139,18 @@ test("shows the films while Appwrite has not answered", async () => {
   expect(updateSearchCount).toHaveBeenCalledOnce();
   expect(films()).toEqual(["Dune"]);
 });
+
+test("names the search field and the trending posters", async () => {
+  getTrendingMovies.mockResolvedValue([
+    { $id: "a", searchTerm: "dune", title: "Dune", poster_url: "https://x/d" },
+    { $id: "b", searchTerm: "alien", poster_url: null },
+  ]);
+  render(<App />);
+  await wait(0);
+  expect(screen.getByLabelText("Search for a movie")).toBeTruthy();
+  expect(screen.getByAltText("Dune").getAttribute("src")).toBe("https://x/d");
+  // saved without a title or a poster
+  expect(screen.getByAltText("alien").getAttribute("src")).toBe(
+    "/no-movie.png"
+  );
+});

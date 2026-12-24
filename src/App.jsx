@@ -102,7 +102,7 @@ const App = () => {
       <div className="pattern"></div>
       <div className="wrapper">
         <header>
-          <img src="/hero.png" alt="Hero Banner" />
+          <img src="/hero.png" alt="" />
           <h1>
             Find Your <span className="text-gradient">Next</span> Movie
           </h1>
@@ -115,7 +115,10 @@ const App = () => {
               {trendingMovies.map((movie, index) => (
                 <li key={movie.$id}>
                   <p>{index + 1}</p>
-                  <img src={movie.poster_url} alt={movie.title} />
+                  <img
+                    src={movie.poster_url || "/no-movie.png"}
+                    alt={movie.title || movie.searchTerm}
+                  />
                 </li>
               ))}
             </ul>

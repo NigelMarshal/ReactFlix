@@ -70,10 +70,11 @@ Do not publish this app as it is: the TMDB token is readable in the built page, 
 
 1. Create an account at [Appwrite Cloud](https://cloud.appwrite.io/)
 2. Create a new project
-3. Create a database and collection for storing search analytics
-4. Give the collection these attributes: `searchTerm` (string), `count` (integer), `movie_id` (integer) and `poster_url` (string)
-5. Give the role "Any" the create, read and update permissions on the collection: the app has no sign-in
-6. Copy your project ID, database ID and collection ID
+3. Add a platform to the project: a Web app with the hostname `localhost`. Without it Appwrite refuses the calls of the app, and "Trending" stays empty
+4. Create a database and a table for storing search analytics
+5. Give the table these columns: `searchTerm` (string), `count` (integer), `movie_id` (integer), `title` (string) and `poster_url` (string, not required). A table without the `title` column refuses new searches
+6. Give the role "Any" the create, read and update permissions on the table: the app has no sign-in
+7. Copy your project ID, database ID and table ID
 
 ### 4. Run the development server
 
