@@ -7,6 +7,9 @@ import { getTrendingMovies, updateSearchCount } from "./appwrite";
 const API_BASE_URL = "https://api.themoviedb.org/3";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
+// How long a visitor stays on the result of a search before it counts for "Trending"
+const COUNT_AFTER_MS = 2000;
+
 const API_OPTIONS = {
   method: "GET",
   headers: {
@@ -19,7 +22,7 @@ const App = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [trendingMovies, setTrendingMovies] = useState([]);
 
@@ -31,7 +34,7 @@ const App = () => {
     [searchTerm]
   );
 
-  const fetchMovies = async (query = "") => {
+  const fetchMovies = async (query, signal) => {
     setLoading(true);
     setErrorMessage("");
     try {
@@ -39,32 +42,30 @@ const App = () => {
         ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}`
         : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
 
-      const response = await fetch(endpoint, API_OPTIONS);
+      const response = await fetch(endpoint, { ...API_OPTIONS, signal });
 
       if (!response.ok) {
-        setErrorMessage("Failed to fetch movies. Please try again later.");
-        return;
+        throw new Error(`TMDB answered with status ${response.status}`);
       }
 
       const data = await response.json();
+      if (signal.aborted) return;
 
-      if (data.Response === "False") {
-        setErrorMessage(
-          data.Error || "An error occurred while fetching movies."
+      const results = data.results || [];
+      setMovies(results);
+      if (query && results.length > 0) {
+        const timer = setTimeout(
+          () => updateSearchCount(query, results[0]),
+          COUNT_AFTER_MS
         );
-        setMovies([]);
-        return;
-      }
-
-      setMovies(data.results || []);
-      if (query && data.results.length > 0) {
-        // Update search count in Appwrite
-        await updateSearchCount(query, data.results[0]);
+        signal.addEventListener("abort", () => clearTimeout(timer));
       }
     } catch (error) {
+      if (signal.aborted) return;
       console.error("Error fetching movies:", error);
+      setErrorMessage("Failed to fetch movies. Please try again later.");
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   };
 
@@ -78,7 +79,10 @@ const App = () => {
   };
 
   useEffect(() => {
-    fetchMovies(debouncedSearchTerm);
+    // A newer search cancels this one: its late answer is dropped, its count too.
+    const controller = new AbortController();
+    fetchMovies(debouncedSearchTerm, controller.signal);
+    return () => controller.abort();
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
@@ -90,7 +94,7 @@ const App = () => {
       <div className="pattern"></div>
       <div className="wrapper">
         <header>
-          <img src="/hero.png" alt="Hero Banner" />
+          <img src="/hero.png" alt="" />
           <h1>
             Find Your <span className="text-gradient">Next</span> Movie
           </h1>
@@ -103,7 +107,10 @@ const App = () => {
               {trendingMovies.map((movie, index) => (
                 <li key={movie.$id}>
                   <p>{index + 1}</p>
-                  <img src={movie.poster_url} alt={movie.title} />
+                  <img
+                    src={movie.poster_url || "/no-movie.png"}
+                    alt={movie.title || movie.searchTerm}
+                  />
                 </li>
               ))}
             </ul>
@@ -112,9 +119,17 @@ const App = () => {
         <section className="all-movies">
           <h2>All Movies</h2>
           {loading ? (
-            <p className="text-white">Loading...</p>
+            <p role="status" className="text-white">
+              Loading...
+            </p>
           ) : errorMessage ? (
-            <p className="text-red-500">{errorMessage}</p>
+            <p role="alert" className="text-red-500">
+              {errorMessage}
+            </p>
+          ) : movies.length === 0 ? (
+            <p role="status" className="text-white">
+              No movies found.
+            </p>
           ) : (
             <ul>
               {movies.map((movie) => (
@@ -123,6 +138,15 @@ const App = () => {
             </ul>
           )}
         </section>
+        <footer>
+          <a href="https://www.themoviedb.org/">
+            <img src="/tmdb.svg" alt="The Movie Database (TMDB)" />
+          </a>
+          <p>
+            This application uses TMDB and the TMDB APIs but is not endorsed,
+            certified, or otherwise approved by TMDB.
+          </p>
+        </footer>
       </div>
     </main>
   );

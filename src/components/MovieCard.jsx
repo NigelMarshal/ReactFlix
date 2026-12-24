@@ -10,6 +10,9 @@ const MovieCard = ({
             : "/no-movie.png"
         }
         alt={title}
+        width="500"
+        height="750"
+        loading="lazy"
       />
       <div className="mt-4">
         <h3>{title}</h3>
