@@ -50,14 +50,13 @@ npm install
 
 ### 3. Environment Setup
 
-Create a `.env` file in the root directory and add the following environment variables:
+Copy `.env.example` to `.env` (git ignores that file) and put your own values in it:
 
-```env
-VITE_TMDB_API_KEY=your_tmdb_api_read_access_token
-VITE_APPWRITE_PROJECT_ID=your_appwrite_project_id
-VITE_APPWRITE_DATABASE_ID=your_appwrite_database_id
-VITE_APPWRITE_COLLECTION_ID=your_appwrite_collection_id
+```bash
+cp .env.example .env
 ```
+
+Do not publish this app as it is: the TMDB token is readable in the built page, and everyone can write to the Appwrite table. Both need a small server function first.
 
 #### Getting TMDB API Key:
 
