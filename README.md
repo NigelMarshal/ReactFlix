@@ -57,7 +57,7 @@ Copy `.env.example` to `.env` (git ignores that file) and put your own values in
 cp .env.example .env
 ```
 
-Do not publish this app as it is: the TMDB token is readable in the built page, and everyone can write to the Appwrite table. Both need a small server function first.
+Run it on your own machine only: the TMDB token is readable in the built page, and everyone can write to the Appwrite table.
 
 #### Getting TMDB API Key:
 
